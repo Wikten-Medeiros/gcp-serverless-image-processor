@@ -6,6 +6,8 @@ Ao receber uma imagem no Cloud Storage, o serviço redimensiona o arquivo, conve
 
 No teste com uma imagem PNG de 2,01 MB, a cópia em WebP ocupou **99,1 kB**, uma redução de **95,06%**.
 
+![Comparação da imagem de entrada com a saída WebP na mesma escala](docs/evidencias/comparacao-imagens.png)
+
 ## Resultados do laboratório
 
 | Indicador | Resultado observado |
@@ -76,6 +78,7 @@ No teste autenticado de repetição do evento, a requisição retornou HTTP 200,
 
 ```text
 processador-imagens/
+├── .github/workflows/tests.yml
 ├── main.py
 ├── processamento.py
 ├── requirements.txt
@@ -84,6 +87,11 @@ processador-imagens/
 ├── .gcloudignore
 ├── .gitignore
 ├── docs/
+│   ├── evidencias/
+│   │   ├── cloud-logging.png
+│   │   ├── cloud-monitoring.png
+│   │   ├── comparacao-imagens.png
+│   │   └── github-actions.webp
 │   └── arquitetura-processador-imagens-gcp.drawio.svg
 └── README.md
 ```
@@ -127,6 +135,25 @@ A suíte reúne cinco testes de processamento de imagens e oito testes de tratam
 | Imagem acima de 20 MP | Arquivo ignorado |
 | Evento duplicado simulado | Gravação preservada, sem sobrescrita |
 
+### Registros dos seis eventos
+
+O Cloud Logging registrou uma conversão, quatro arquivos ignorados e uma entrega duplicada. O primeiro e o último registro apontam para o mesmo nome de saída. O teste de repetição confirmou que a geração do WebP permaneceu igual.
+
+<details>
+<summary>Ver os seis registros do Cloud Logging</summary>
+
+![Eventos com os estados duplicado, ignorado e processado](docs/evidencias/cloud-logging.png)
+
+</details>
+
+### Integração contínua
+
+O [workflow Python Tests](https://github.com/Wikten-Medeiros/gcp-serverless-image-processor/actions/workflows/tests.yml) verifica as dependências e executa a suíte com Python 3.12 a cada push na `main` e em pull requests para essa branch. Também aceita execução manual.
+
+As duas primeiras execuções passaram. A primeira levou 22 segundos e a segunda, 30 segundos.
+
+![Execuções aprovadas nos commits 0398495 e 85df991](docs/evidencias/github-actions.webp)
+
 ## Infraestrutura do laboratório
 
 O ambiente foi implantado na região `us-central1`, com dois buckets Standard privados e um gatilho Eventarc associado exclusivamente ao bucket de entrada.
@@ -161,7 +188,13 @@ Os buckets utilizam acesso uniforme e prevenção de acesso público. A aplicaç
 
 Os registros estruturados informam o estado de cada processamento e, quando aplicável, as dimensões, o tamanho original, o tamanho final e a redução percentual. O painel do Cloud Run permite acompanhar requisições, latência, inicialização do contêiner, CPU e memória.
 
-Durante o laboratório foi observado o escalonamento para zero instâncias quando o serviço ficou ocioso. Um orçamento mensal de R$ 10 foi configurado com alertas de 10%, 50%, 90% e 100%. Esses alertas não constituem um bloqueio automático de gastos. Armazenamento de objetos, imagens de contêiner e outros recursos podem gerar custos mesmo sem novas solicitações.
+A atividade se concentrou no período dos testes. Os recortes abaixo mostram seis gráficos da mesma janela de sete dias. A latência de inicialização mede a partida do contêiner. A latência da solicitação acompanha a requisição recebida pelo serviço.
+
+![Solicitações, latência, instâncias, inicialização, CPU e memória no Cloud Run](docs/evidencias/cloud-monitoring.png)
+
+### Controle de custos
+
+O serviço foi configurado com mínimo de zero instâncias. Um orçamento mensal de R$ 10 foi configurado com alertas de 10%, 50%, 90% e 100%. Esses alertas não constituem um bloqueio automático de gastos. Armazenamento de objetos, imagens de contêiner e outros recursos podem gerar custos mesmo sem novas solicitações.
 
 ## Próximas melhorias
 
