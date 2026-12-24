@@ -1,0 +1,7 @@
+# Ignorar todos os arquivos por padrão
+*
+
+# Permitir somente os arquivos da aplicação
+!main.py
+!processamento.py
+!requirements.txt
