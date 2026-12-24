@@ -1,5 +1,7 @@
 # Processador de Imagens Serverless na Google Cloud
 
+[![Python Tests](https://github.com/Wikten-Medeiros/gcp-serverless-image-processor/actions/workflows/tests.yml/badge.svg)](https://github.com/Wikten-Medeiros/gcp-serverless-image-processor/actions/workflows/tests.yml)
+
 Ao receber uma imagem no Cloud Storage, o serviço redimensiona o arquivo, converte uma cópia para WebP e salva o resultado em um bucket privado. O original permanece intacto.
 
 No teste com uma imagem PNG de 2,01 MB, a cópia em WebP ocupou **99,1 kB**, uma redução de **95,06%**.
